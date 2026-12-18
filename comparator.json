@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": ["Erdos98UpperBound.erdos_98_upper_bound"],
+  "definition_names": [
+    "Erdos98UpperBound.Triplewise",
+    "Erdos98UpperBound.NonTrilinear",
+    "Erdos98UpperBound.NoFourConcyclic",
+    "Erdos98UpperBound.InGeneralPosition",
+    "Erdos98UpperBound.distanceSet",
+    "Erdos98UpperBound.distinctDistances",
+    "Erdos98UpperBound.h"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

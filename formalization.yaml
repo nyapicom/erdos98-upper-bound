@@ -1,0 +1,168 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Upper bound on distinct distances in general position (Erdős Problem 98, upper_bound)"
+  description: >-
+    A formal proof in Lean 4 + Mathlib of the upper-bound variant of Erdős
+    Problem 98 in the form stated as Erdos98.erdos_98.variants.upper_bound in
+    google-deepmind/formal-conjectures: there exists c > 0 such that eventually
+    h(n) < n * exp(c * sqrt(log n)), where h(n) is the minimum number of
+    distinct Euclidean distances determined by n points in R^2 in general
+    position (no three collinear, no four concyclic).
+  authors:
+    - "nyapicom"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "nyapicom"
+
+classification:
+  arxiv: ["math.CO", "math.MG"]
+  msc2020: ["52C10"]
+
+sources:
+  - title: "The grid revisited"
+    authors:
+      - "Paul Erdős"
+      - "Zoltán Füredi"
+      - "János Pach"
+      - "Imre Z. Ruzsa"
+    type: "article"
+    location: "Discrete Mathematics 111 (1993), 189–196"
+    relationship: "formalizes"
+    note: >-
+      Erdős, Füredi, Pach, and Ruzsa proved h(n) < n * exp(c * sqrt(log n))
+      for some constant c > 0. The formal proof here was reconstructed
+      independently without consulting the paper, via a generic linear
+      projection of an n-point subset of a high-dimensional Behrend lattice
+      sphere (Mathlib's Behrend.exists_large_sphere) into R^2, using explicit
+      Gram-Schmidt dual projections and MvPolynomial.funext to avoid
+      collinear triples and concyclic quadruples, yielding c = 10.
+    author_endorsement: "not-contacted"
+  - title: "Erdős Problem #98"
+    type: "web page"
+    location: "https://www.erdosproblems.com/98"
+    relationship: "background"
+  - title: "formal-conjectures: Erdős Problem 98 (Erdos98.erdos_98.variants.upper_bound)"
+    type: "formalization"
+    location: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/98.lean"
+    relationship: "background"
+    note: >-
+      Source of the formal statement. Its notation ℝ² and definitions
+      Set.Triplewise (FormalConjecturesForMathlib/Data/Set/Triplewise.lean),
+      NonTrilinear, NoFourConcyclic, InGeneralPosition
+      (FormalConjecturesForMathlib/Geometry/2d.lean), distanceSet,
+      distinctDistances (FormalConjecturesForMathlib/Geometry/Metric.lean),
+      and Erdos98.h (ErdosProblems/98.lean) are repeated in Challenge.lean.
+    license: "Apache-2.0"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures"
+    relationship: "builds-on"
+    note: >-
+      This development reuses the Lean statement
+      Erdos98.erdos_98.variants.upper_bound and its supporting definitions,
+      and supplies a proof of the statement.
+
+status:
+  scope: >-
+    The advertised statement ∃ c > (0 : ℝ), ∀ᶠ n : ℕ in Filter.atTop,
+    (h n : ℝ) < (n : ℝ) * Real.exp (c * Real.sqrt (Real.log (n : ℝ)))
+    is proved in full (with explicit constant c = 10), as stated in
+    Challenge.lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini 4 Neon"]
+      framework: "Antigravity CLI"
+      tool_setup: >-
+        Antigravity CLI with the Aquifer MCP server (search over stored Lean
+        results and Mathlib, elaboration of files against Lean 4 v4.36.0 +
+        Mathlib, final compile and axiom audit). Earlier Antigravity CLI
+        dogfooding sessions also produced the reused planar helpers
+        (planeOrient and dist_sq_plane_eq).
+      cost:
+        wall_time: "roughly 45 minutes of planning, proving, and verification on 2026-12-18, plus packaging"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: >-
+        The human maintainer set the working method and the target-selection
+        rule and gave no mathematical guidance. Following the rule (the next
+        research-solved statement of formal-conjectures' Erdős problems with
+        no linked formal proof), the agent chose the target, planned the
+        high-dimensional Behrend-sphere projection proof independently, wrote
+        the Lean proof, verified it, and packaged the submission repository.
+    - method: "agent"
+      models: ["Gemini Flash"]
+      framework: "Antigravity CLI"
+      tool_setup: >-
+        Subagent in Antigravity CLI used during Finish to extract the reusable
+        planar determinant and multivariate-polynomial non-vanishing lemmas
+        into Aquifer's memo library (packaged here in
+        Erdos98UpperBound/Plane.lean and Erdos98UpperBound/Polynomial.lean)
+        and to perform a read-only pre-submission audit of README.md,
+        formalization.yaml, and Lean sources.
+      cost:
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+  spend_usd: "subscription-based"
+  notes: >-
+    Produced while dogfooding Aquifer, a store of Lean-verified results for AI
+    provers. The planar coordinate distance, orientation determinant, lifted
+    paraboloid determinant, and multivariate polynomial non-vanishing helpers
+    were reused from or added to Aquifer's memo library; this repository is
+    self-contained and depends on Mathlib only. Basis for the human author
+    credit: nyapicom designed and directs Aquifer, the tool the agents used,
+    designed and directed the working method under which the proof was produced
+    (target-selection rule, the plan / check / subagent loop, verification and
+    review before submission), and decided to submit the result. nyapicom did
+    not plan the proof or write the Lean code; the proof planning, all Lean
+    code, and its checking are the agents'.
+
+fidelity:
+  divergences: >-
+    None known in the statement, which matches formal-conjectures. The proof
+    works with explicit constant c = 10 for all n with log n >= 16: setting
+    L = sqrt(log n), k = ceil(L), D = k + 2, and M = ceil((D * n)^(1/k)),
+    Mathlib's Behrend.exists_large_sphere yields a lattice sphere in
+    {0, ..., M-1}^D of size at least n while (2 * M - 1)^D < n * exp(10 * L).
+    Any n-point subset S of that sphere is projected linearly into R^2 via
+    weights w : Fin 2 x Fin D -> R. Injectivity, NonTrilinear (planeOrient != 0),
+    and NoFourConcyclic (lifted paraboloid 3x3 determinant det3 != 0) are
+    reduced to non-vanishing of a finite family of multivariate polynomials
+    over R, each witnessed nonzero by an explicit Gram-Schmidt dual projection
+    (with four cases for quadruples: (phi1, phi2), (phi1, 2*phi2), shear
+    (phi1 + phi2, phi2), and orthogonal-residual perturbation
+    (phi1 + (2 / dot psi psi) * psi, phi2)), and combined via
+    MvPolynomial.funext.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: >-
+    The statement and all seven definitions in Challenge.lean were checked
+    against formal-conjectures in Lean: elaborated next to formal-conjectures'
+    Erdős 98 file, every copied definition equals the original by rfl and the
+    advertised statement equals the type of
+    Erdos98.erdos_98.variants.upper_bound by rfl. This check was done outside
+    this repository, in the environment of formal-conjectures; Comparator
+    checks Challenge.lean against Solution.lean. No human mathematical review
+    of the proof has been done; Lean's kernel checks it.
+
+alignment:
+  namespace: "Erdos98UpperBound"
+  statements:
+    - source: "Erdős, Füredi, Pach, and Ruzsa (1993), Discrete Math. 111, 189–196 (Erdős Problem 98, upper_bound)"
+      lean: "Erdos98UpperBound.erdos_98_upper_bound"
+      module: "Challenge"
+      status: "proved"
+      note: "Same statement as Erdos98.erdos_98.variants.upper_bound in formal-conjectures."
+
+acknowledgements: >-
+  Mathlib; google-deepmind/formal-conjectures for the statement;
+  PalomarTemplate for the repository layout and checks.
